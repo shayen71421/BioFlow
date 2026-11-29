@@ -77,7 +77,7 @@ export function smithWaterman(
   const identityPercent = alignedLength > 0 ? (matches / alignedLength) * 100 : 0;
   const coverage = Math.max(n, m) > 0 ? (alignedLength / Math.max(n, m)) * 100 : 0;
 
-  if (mismatches === 0 && gaps === 0 && identityPercent !== 100) {
+  if (alignedLength > 0 && mismatches === 0 && gaps === 0 && identityPercent !== 100) {
     throw new Error('Assertion failed: identical sequences must have 100% identity');
   }
 

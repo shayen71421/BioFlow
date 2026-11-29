@@ -7,7 +7,7 @@ import type { ORF, AlignmentResult, MotifResult, GCResult } from '../src/types/s
 
 describe('validateORF', () => {
   it('passes for valid ORF', () => {
-    const orf: ORF = { start: 0, end: 9, lengthBp: 9, lengthAa: 3, protein: 'MK*', frame: 0, strand: '+' };
+    const orf: ORF = { start: 0, end: 9, lengthBp: 9, lengthAa: 2, protein: 'MK', frame: 0, strand: '+' };
     expect(validateORF(orf)).toEqual([]);
   });
 
@@ -20,11 +20,16 @@ describe('validateORF', () => {
     const orf: ORF = { start: 0, end: 9, lengthBp: 9, lengthAa: 5, protein: 'MK', frame: 0, strand: '+' };
     expect(validateORF(orf)).not.toEqual([]);
   });
+
+  it('rejects counting the terminal stop codon as an amino acid', () => {
+    const orf: ORF = { start: 0, end: 9, lengthBp: 9, lengthAa: 3, protein: 'MK*', frame: 0, strand: '+' };
+    expect(validateORF(orf).some((error) => error.includes('lengthAa'))).toBe(true);
+  });
 });
 
 describe('validateORFList', () => {
   it('catches duplicate ORFs', () => {
-    const orf: ORF = { start: 0, end: 9, lengthBp: 9, lengthAa: 3, protein: 'MK*', frame: 0, strand: '+' };
+    const orf: ORF = { start: 0, end: 9, lengthBp: 9, lengthAa: 2, protein: 'MK', frame: 0, strand: '+' };
     const errors = validateORFList([orf, { ...orf }]);
     expect(errors.some((e) => e.includes('Duplicate'))).toBe(true);
   });
@@ -44,11 +49,11 @@ describe('validateAlignment', () => {
   it('catches mismatched aligned lengths', () => {
     const result: AlignmentResult = {
       seq1: 'ACTG', seq2: 'ACTG',
-      aligned1: 'ACTG', aligned2: 'ACGT',
+      aligned1: 'ACTG', aligned2: 'ACT',
       score: 8, identity: 4, identityPercent: 100, coverage: 100,
       gaps: 0, gapOpenings: 0, matches: 4, mismatches: 0,
     };
-    expect(validateAlignment(result).some((e) => e.includes('aligned'))).toBe(false);
+    expect(validateAlignment(result).some((e) => e.includes('aligned'))).toBe(true);
   });
 
   it('catches identityPercent mismatch', () => {

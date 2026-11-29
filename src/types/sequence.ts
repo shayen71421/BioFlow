@@ -71,7 +71,9 @@ export interface MotifMatch {
 export interface ORF {
   start: number;
   end: number;
+  /** Genomic span, including the terminal stop codon. */
   lengthBp: number;
+  /** Protein length, excluding the terminal stop codon. */
   lengthAa: number;
   protein: string;
   frame: number;

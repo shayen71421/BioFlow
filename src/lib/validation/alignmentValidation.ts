@@ -47,12 +47,8 @@ export function validateAlignment(result: AlignmentResult): string[] {
     errors.push(`identityPercent mismatch: expected ${expectedIdentityPct.toFixed(4)} (${matches}/${alignedPositions}), got ${identityPercent.toFixed(4)}`);
   }
 
-  if (mismatches === 0 && gaps === 0 && identityPercent !== 100) {
+  if (alignedLength > 0 && mismatches === 0 && gaps === 0 && identityPercent !== 100) {
     errors.push(`Assertion failed: identical sequences must have 100% identity`);
-  }
-
-  if (mismatches === 0 && gaps > 0 && identityPercent < 100) {
-    errors.push(`Identity ${identityPercent.toFixed(1)}% = ${matches}/${matches + mismatches + gaps} (${matches} matches + ${gaps} gaps). Gaps reduce identity proportionally; check that this matches expected biology.`);
   }
 
   return errors;

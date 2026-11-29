@@ -9,12 +9,17 @@ export function searchMotif(sequence: string, motif: string, useRegex: boolean =
 
   const matches: MotifMatch[] = [];
   const seen = new Set<number>();
+  if (!motif) return { motif, pattern, matches, totalMatches: 0 };
 
   try {
     const regex = new RegExp(pattern, 'g');
     let m: RegExpExecArray | null;
 
     while ((m = regex.exec(seq)) !== null) {
+      if (m[0].length === 0) {
+        regex.lastIndex = m.index + 1;
+        continue;
+      }
       if (!seen.has(m.index)) {
         seen.add(m.index);
         matches.push({
@@ -35,10 +40,14 @@ export function searchMotif(sequence: string, motif: string, useRegex: boolean =
 }
 
 export function searchCGRich(sequence: string, windowSize: number = 50, threshold: number = 65): MotifResult {
+  if (!Number.isInteger(windowSize) || windowSize < 1) {
+    throw new RangeError('Window size must be a positive integer');
+  }
   const seq = sequence.toUpperCase();
   const matches: MotifMatch[] = [];
+  const step = Math.max(1, Math.floor(windowSize / 2));
 
-  for (let i = 0; i + windowSize <= seq.length; i += Math.floor(windowSize / 2)) {
+  for (let i = 0; i + windowSize <= seq.length; i += step) {
     const window = seq.slice(i, i + windowSize);
     let gc = 0;
     for (const b of window) {

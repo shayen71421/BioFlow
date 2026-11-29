@@ -10,32 +10,34 @@ describe('findORFs', () => {
     expect(orfs.length).toBeGreaterThan(0);
     for (const orf of orfs) {
       expect(orf.lengthBp).toBe(orf.end - orf.start);
-      expect(orf.lengthAa).toBe(Math.floor(orf.lengthBp / 3));
+      expect(orf.lengthAa).toBe(orf.lengthBp / 3 - 1);
       expect(orf.lengthBp % 3).toBe(0);
       expect(orf.protein.length).toBe(orf.lengthAa);
     }
   });
 
-  it('reports correct length for ATGAAATAG: 9 bp, 3 aa', () => {
+  it('excludes the stop codon from ATGAAATAG: 9 bp, 2 aa', () => {
     const orfs = findORFs('ATGAAATAG', 1);
     expect(orfs.length).toBe(1);
     expect(orfs[0].lengthBp).toBe(9);
-    expect(orfs[0].lengthAa).toBe(3);
+    expect(orfs[0].lengthAa).toBe(2);
+    expect(orfs[0].protein).toBe('MK');
     expect(orfs[0].start).toBe(0);
     expect(orfs[0].end).toBe(9);
   });
 
-  it('reports correct length for ATGAAAAAATAA: 12 bp, 4 aa', () => {
+  it('excludes the stop codon from ATGAAAAAATAA: 12 bp, 3 aa', () => {
     const orfs = findORFs('ATGAAAAAATAA', 1);
     expect(orfs.length).toBe(1);
     expect(orfs[0].lengthBp).toBe(12);
-    expect(orfs[0].lengthAa).toBe(4);
+    expect(orfs[0].lengthAa).toBe(3);
+    expect(orfs[0].protein).toBe('MKK');
   });
 
-  it('validates ORF length invariant: lengthAa = floor(lengthBp / 3)', () => {
+  it('counts amino acids without the terminal stop codon', () => {
     const orfs = findORFs(DEMO, 1);
     for (const orf of orfs) {
-      expect(orf.lengthAa).toBe(Math.floor(orf.lengthBp / 3));
+      expect(orf.lengthAa).toBe(orf.lengthBp / 3 - 1);
     }
   });
 

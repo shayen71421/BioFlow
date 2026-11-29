@@ -39,6 +39,9 @@ describe('needlemanWunsch', () => {
 
   it('reports correct statistics for sequences with gaps', () => {
     const result = needlemanWunsch('ACTG', 'AACTG');
+    expect(result.matches).toBe(4);
+    expect(result.gaps).toBe(1);
+    expect(result.identityPercent).toBe(80);
     const errors = validateAlignment(result);
     expect(errors).toEqual([]);
   });
@@ -55,6 +58,14 @@ describe('needlemanWunsch', () => {
     expect(result.aligned1.length).toBe(result.aligned2.length);
   });
 
+  it('returns zero identity for two empty sequences', () => {
+    const result = needlemanWunsch('', '');
+    expect(result.aligned1).toBe('');
+    expect(result.aligned2).toBe('');
+    expect(result.identityPercent).toBe(0);
+    expect(validateAlignment(result)).toEqual([]);
+  });
+
   it('validates via alignmentValidation module', () => {
     const result = needlemanWunsch('ACTG', 'ACGG');
     const errors = validateAlignment(result);
@@ -68,6 +79,17 @@ describe('needlemanWunsch', () => {
 });
 
 describe('smithWaterman', () => {
+  it.each([['', ''], ['', 'ACTG'], ['AAAA', 'CCCC']])(
+    'returns an empty valid alignment when %s and %s share no local match',
+    (first, second) => {
+      const result = smithWaterman(first, second);
+      expect(result.aligned1).toBe('');
+      expect(result.aligned2).toBe('');
+      expect(result.identityPercent).toBe(0);
+      expect(validateAlignment(result)).toEqual([]);
+    },
+  );
+
   it('finds local alignment in identical sequences', () => {
     const result = smithWaterman('ACTG', 'ACTG');
     expect(result.matches).toBeGreaterThan(0);

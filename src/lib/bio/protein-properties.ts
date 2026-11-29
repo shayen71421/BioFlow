@@ -44,8 +44,8 @@ export function calculateProteinProperties(sequence: string): ProteinPropertiesR
       countHydropathy++;
     }
 
-    if (aa === 'W') { numW++; aromaticCount++; }
-    if (aa === 'Y') { numY++; aromaticCount++; }
+    if (aa === 'W') numW++;
+    if (aa === 'Y') numY++;
     if (AA_AROMATIC.has(aa)) aromaticCount++;
   }
 

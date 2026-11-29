@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { calculateProteinProperties } from '../src/lib/bio/protein-properties';
 
 describe('calculateProteinProperties', () => {
+  it.each([['FWY', 1], ['WM', 0.5]] as const)('counts each aromatic residue once in %s', (sequence, expected) => {
+    expect(calculateProteinProperties(sequence).aromaticity).toBe(expected);
+  });
+
   it('computes molecular weight for a simple peptide', () => {
     const result = calculateProteinProperties('M');
     expect(result.molecularWeight).toBeGreaterThan(0);

@@ -27,17 +27,20 @@ export function WorkflowToolbar() {
 
   const handleRun = async () => {
     if (isRunning) return;
-    const hasNodeSeq = nodes.some(
-      (n) => (n.data as Record<string, unknown>)?.config &&
-        typeof (n.data as Record<string, unknown>).config === 'object' &&
-        !!((n.data as Record<string, unknown>).config as Record<string, unknown>)?.sequenceData,
-    );
-    if (sequences.length === 0 && !hasNodeSeq) {
-      toast.error('No sequence loaded. Load a FASTA file into a FASTA Input node or use BioDrop Explorer first.');
+    const hasNodeInput = nodes.some((n) => {
+      const config = n.data.config as Record<string, unknown> | undefined;
+      return (Array.isArray(config?.sequenceData) && config.sequenceData.length > 0)
+        || (Array.isArray(config?.reads) && config.reads.length > 0)
+        || !!(config?.genbankData as { sequence?: string } | undefined)?.sequence;
+    });
+    if (sequences.length === 0 && !hasNodeInput) {
+      toast.error('No input loaded. Load FASTA, FASTQ or GenBank data into an input node, or use BioDrop Explorer.');
       return;
     }
     await runWorkflow(sequences);
-    toast.success('Workflow executed successfully');
+    const error = useWorkflowStore.getState().executionError;
+    if (error) toast.error(error);
+    else toast.success('Workflow executed successfully');
   };
 
   const handleImport = () => {
@@ -72,10 +75,14 @@ export function WorkflowToolbar() {
     toast.success('Workflow image exported');
   };
 
-  const handleShowCommand = () => {
-    const cmd = exportToCommand(nodes, edges);
-    navigator.clipboard.writeText(cmd);
-    toast.success('Command copied to clipboard');
+  const handleShowCommand = async () => {
+    try {
+      const cmd = exportToCommand(nodes, edges);
+      await navigator.clipboard.writeText(cmd);
+      toast.success('Command copied to clipboard');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not copy command');
+    }
   };
 
   const handleSave = () => {

@@ -3,11 +3,11 @@ import { searchMotif, searchCGRich } from '../src/lib/bio/motif-search';
 import { validateMotifResult } from '../src/lib/validation/motifValidation';
 
 describe('searchMotif', () => {
-  it('finds EcoRI site GAATTC in demo sequence at position 36', () => {
+  it('finds EcoRI site GAATTC at zero-based position 42', () => {
     const seq = 'ATGGCTAGCATGACTGGTGGACAGCAAATGGGTACCGGATCCGAATTCGAGCTCCGTCGACAAGCTTGCGGCCGCACTCGAGCACCACCACCACCACCACACTGCTGATCCGGCTGCTAACAAAGCCCGAAAGGAAGCTGAGTTGGCTGCTGCCACCGCTGAGCAATAACTAGCATAACCCCTTGGGGCCTCTAAACGGGTCTTGAGGGGTTTTTTGCTGAAAGGAGGAACTATATCCGGATCTGGCGTAATAGCGAAGAGGCCCGCACCGATCGCCCTTCCCAACAGTTGCGCAGCCTGAATGGCGAATGGCGCTTTGCCTGGTTTCCGGCACCAGAAGCGGTGCCG';
     const result = searchMotif(seq, 'GAATTC');
     expect(result.totalMatches).toBe(1);
-    expect(result.matches[0].start).toBe(36);
+    expect(result.matches[0].start).toBe(42);
     expect(result.matches[0].strand).toBe('+');
   });
 
@@ -23,7 +23,7 @@ describe('searchMotif', () => {
     expect(result.totalMatches).toBe(2);
     expect(result.matches.length).toBe(2);
     expect(result.matches[0].start).toBe(0);
-    expect(result.matches[1].start).toBe(10);
+    expect(result.matches[1].start).toBe(11);
   });
 
   it('reports unique positions only for palindromic motifs', () => {
@@ -68,9 +68,30 @@ describe('searchMotif', () => {
     const result = searchMotif('GAATTC', '');
     expect(result.totalMatches).toBe(0);
   });
+
+  it('ignores zero-length regex matches and continues to nonempty matches', () => {
+    const result = searchMotif('GA', '(?=G)|A', true);
+    expect(result.matches).toEqual([{ start: 1, end: 2, sequence: 'A', strand: '+' }]);
+    expect(result.totalMatches).toBe(1);
+  });
+
+  it.each(['^', '$', '(?=A)', 'A*'])('terminates for zero-width regex %s', (pattern) => {
+    const result = searchMotif('GG', pattern, true);
+    expect(result.matches).toEqual([]);
+    expect(result.totalMatches).toBe(0);
+  });
 });
 
 describe('searchCGRich', () => {
+  it('supports a one-base window without getting stuck', () => {
+    const result = searchCGRich('GAG', 1, 65);
+    expect(result.matches.map((match) => match.start)).toEqual([0, 2]);
+  });
+
+  it.each([0, -1, 1.5, NaN, Infinity])('rejects invalid window size %s', (windowSize) => {
+    expect(() => searchCGRich('GCGC', windowSize)).toThrow(RangeError);
+  });
+
   it('finds CG-rich regions in GC-heavy sequence', () => {
     const result = searchCGRich('GCGCGCGCGCGCGCGCGCGC', 10, 65);
     expect(result.totalMatches).toBeGreaterThan(0);

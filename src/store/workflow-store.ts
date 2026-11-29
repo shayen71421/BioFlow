@@ -106,9 +106,12 @@ export const useWorkflowStore = create<WorkflowState>()(
         const sourceNode = nodes.find((n) => n.id === connection.source);
         const targetNode = nodes.find((n) => n.id === connection.target);
 
-        if (!sourceNode || !targetNode) return;
+        if (!sourceNode || !targetNode || sourceNode.id === targetNode.id) return;
 
-        const validation = validateConnection(sourceNode.type || '', targetNode.type || '');
+        const validation = validateConnection(
+          (sourceNode.data as BioNodeData).type,
+          (targetNode.data as BioNodeData).type,
+        );
         if (!validation.valid) return;
 
         const newEdge: Edge = {

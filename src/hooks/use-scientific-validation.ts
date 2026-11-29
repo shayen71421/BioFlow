@@ -49,12 +49,13 @@ export function useScientificValidation(): {
     const checks: { name: string; passed: boolean; message?: string }[] = [];
 
     if (data.type === 'fasta-input') {
-      const seqData = data.config?.sequenceData as string | undefined;
-      const seqName = data.config?.sequenceName as string | undefined;
-      if (seqData && seqData.length > 0) {
-        const header = seqName || 'FASTA Input';
-        fastaSequences.push({ header, seq: seqData });
-        checks.push({ name: 'Sequence loaded', passed: true, message: `${seqData.length.toLocaleString()} bp from FASTA Input` });
+      const seqData = data.config?.sequenceData as BioSequence[] | undefined;
+      if (Array.isArray(seqData) && seqData.length > 0) {
+        for (const sequence of seqData) {
+          fastaSequences.push({ header: sequence.header, seq: sequence.sequence });
+        }
+        const bases = seqData.reduce((total, sequence) => total + sequence.sequence.length, 0);
+        checks.push({ name: 'Sequence loaded', passed: true, message: `${bases.toLocaleString()} bp from FASTA Input` });
       }
     }
 

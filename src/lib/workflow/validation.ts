@@ -33,10 +33,6 @@ export function validateConnection(
     return { valid: false, reason: 'Input nodes cannot have incoming connections.' };
   }
 
-  if (sourceType === targetType && (sourceCat === 'analysis' || sourceCat === 'advanced-analysis')) {
-    return { valid: false, reason: 'Cannot connect a node to itself.' };
-  }
-
   return { valid: true };
 }
 

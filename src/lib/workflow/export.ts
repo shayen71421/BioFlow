@@ -1,5 +1,6 @@
 import type { Node, Edge } from '@xyflow/react';
 import type { BioNodeData } from '@/types/workflow';
+import { topologicalSort } from './execution';
 
 function getFlagForNode(type: string): { flag: string; value?: string } | null {
   switch (type) {
@@ -39,37 +40,4 @@ export function exportToCommand(nodes: Node[], edges: Edge[]): string {
   }
 
   return 'bioflow run \\\n  ' + flags.join(' \\\n  ');
-}
-
-function topologicalSort(nodes: Node[], edges: Edge[]): string[] {
-  const adj = new Map<string, string[]>();
-  const inDegree = new Map<string, number>();
-
-  for (const node of nodes) {
-    adj.set(node.id, []);
-    inDegree.set(node.id, 0);
-  }
-
-  for (const edge of edges) {
-    adj.get(edge.source)?.push(edge.target);
-    inDegree.set(edge.target, (inDegree.get(edge.target) || 0) + 1);
-  }
-
-  const queue: string[] = [];
-  for (const [node, deg] of inDegree) {
-    if (deg === 0) queue.push(node);
-  }
-
-  const sorted: string[] = [];
-  while (queue.length > 0) {
-    const node = queue.shift()!;
-    sorted.push(node);
-    for (const neighbor of adj.get(node) || []) {
-      const newDeg = (inDegree.get(neighbor) || 0) - 1;
-      inDegree.set(neighbor, newDeg);
-      if (newDeg === 0) queue.push(neighbor);
-    }
-  }
-
-  return sorted;
 }

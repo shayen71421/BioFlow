@@ -33,7 +33,8 @@ const sections = [
       and reports each ORF with its start/end coordinates, length in bp and aa,
       and the translated protein sequence.
 
-      The minimum ORF length threshold is configurable (default 30 bp / 10 aa).
+      The minimum ORF length threshold is configurable (default 30 bp,
+      including the stop codon). Protein lengths exclude that terminal codon.
       ORFs without a stop codon are considered partial and not reported.
     `,
   },
