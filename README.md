@@ -1,15 +1,33 @@
 # BioFlow
 
-Visual bioinformatics workflow builder. Drag-and-drop pipeline creation with real-time DNA/protein analysis — no backend required.
+Build DNA and protein analysis workflows in your browser. Connect analysis nodes,
+run a bundled example or your own sequences, and inspect the results on a visual
+canvas.
 
-Built with **Next.js 15** (App Router), **React Flow**, **TypeScript**, **Zustand**, **Tailwind v4**, and **shadcn/ui**. Runs entirely in the browser as static assets.
+[**Try the live demo**](https://bioflow.shayenthomas.in/) ·
+[Explore templates](https://bioflow.shayenthomas.in/dashboard/templates) ·
+[Report a bug](https://github.com/shayen71421/BioFlow/issues/new)
+
+![BioFlow running the FASTA Exploration template, with ORF and GC-content results](docs/screenshots/workflow.png)
+
+## Try an example
+
+1. Open the [template gallery](https://bioflow.shayenthomas.in/dashboard/templates).
+2. Choose **FASTA Exploration** and click **Use Template**. A sample sequence is included.
+3. Click **Run** to find open reading frames and calculate GC content.
+4. Click a node to inspect its settings and results, or load your own sequence into the FASTA Input node.
+
+The demo needs no account or local installation. Sequence analysis runs in the
+browser; workflows can be exported as `.bioflow.json` files.
+
+Built with **Next.js 16** (App Router), **React Flow**, **TypeScript**, **Zustand**, **Tailwind v4**, and **shadcn/ui**.
 
 ---
 
 ## Quick Start
 
 ```sh
-npm install
+npm ci
 npm run dev
 # → http://localhost:3000
 ```
@@ -19,6 +37,7 @@ npm run dev
 | `npm run dev` | Dev server at localhost:3000 |
 | `npm run build` | Production build |
 | `npm run typecheck` | TypeScript check (CI enforces) |
+| `npm test` | Run the automated tests |
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier |
 | `npm run lint:fix` | ESLint auto-fix (runs in pre-commit) |
@@ -28,9 +47,9 @@ npm run dev
 ## Features
 
 ### Workflow Builder
-- **16 node types** across 4 categories: Input, Analysis, Advanced Analysis, Output
+- **17 node types** across 4 categories: Input, Analysis, Advanced Analysis, Output
 - Drag-and-drop canvas with React Flow
-- **15 pre-built templates** to start from
+- **16 pre-built templates** to start from
 - DAG-based execution with topological sort, caching, and partial reruns
 - Undo/redo with full history stack
 - Command palette (Space or `A` key)
@@ -46,8 +65,9 @@ npm run dev
 | **Translation** | DNA → protein in all 3 forward frames |
 | **Reverse Complement** | Generate reverse complement |
 | **Alignment** | Needleman-Wunsch global pairwise alignment |
+| **Local Alignment** | Smith-Waterman local pairwise alignment |
 | **Motif Search** | Exact/pattern search in sequences |
-| **Restriction Enzymes** | Cut site detection for 200+ enzymes |
+| **Restriction Enzymes** | Cut site detection for 15 enzymes |
 | **Primer Design** | PCR primer pair generation with Tm, GC%, dimer scoring |
 | **Codon Usage** | Codon frequency, RSCU, preferred/rare codons |
 | **Protein Properties** | MW, pI, extinction coefficient, instability index, charge |
@@ -77,10 +97,10 @@ npm run dev
 - **42 benchmark tests** covering GC content, ORF detection, translation, motif search, restriction analysis, reverse complement, alignment, FASTA parsing, primer Tm, protein properties
 - **Metadata verification** — Validates expected sequence lengths, GC counts, motif positions, revcomp lengths, ORF coordinates, and translation lengths independently before functional tests
 - **Verification suite** catches benchmark data errors (mismatched sequence lengths, wrong expected values) before they reach users
-- **All 42 tests pass** after systematic fixes: primer product size calculation, ORF 6-frame mode, stop codon exclusion, coordinate display conventions
+- Run `npm test` to check the analysis functions and result validators locally.
 
-### Templates (15 pre-built)
-FASTA Exploration, Protein Translation, Genome Overview, Primer Design, Restriction Analysis, Motif Discovery, Protein Analysis, Codon Usage Analysis, FASTQ Quality Analysis, GenBank Feature Viewer, Reverse Complement, Pairwise Alignment, Comprehensive Analysis, Cloning Preparation
+### Templates (16 pre-built)
+FASTA Exploration, Protein Translation, Genome Overview, Primer Design, Restriction Analysis, Motif Discovery, Protein Analysis, Codon Usage Analysis, FASTQ Quality Analysis, GenBank Feature Viewer, Reverse Complement, Pairwise Alignment, Local Alignment, Comprehensive Analysis, Cloning Preparation, Verify All Nodes
 
 ### Additional
 - Dark mode only (custom palette)
@@ -187,3 +207,13 @@ src/
 ## License
 
 MIT
+
+## Feedback and contributions
+
+Try a bundled template and tell us which step was useful or confusing. For a bug
+report, include the input format, the steps to reproduce it, your browser, and the
+expected result. Use a small example sequence that you can share publicly.
+
+Suggestions, documentation improvements, and analysis regression tests are welcome
+through [issues](https://github.com/shayen71421/BioFlow/issues) and pull requests.
+If BioFlow is useful to you, a star helps you bookmark the project and supports its development.
